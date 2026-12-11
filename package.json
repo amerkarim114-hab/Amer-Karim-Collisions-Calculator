@@ -1,0 +1,12 @@
+{
+  "name": "amer-karim-collisions-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One dimensional collisions and momentum for the Thanawiya momentum chapter, by Amer Karim",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "author": "Amer Karim"
+}
