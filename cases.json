@@ -1,0 +1,92 @@
+[
+  {
+    "name": "elasticEqualMasses",
+    "input": "collide 2 3 2 -1 1",
+    "expected": "OK type=elastic v1=-1.000000 v2=3.000000 pBefore=4.000000 pAfter=4.000000 kBefore=10.000000 kAfter=10.000000 lost=0.000000 relBefore=4.000000 relAfter=-4.000000"
+  },
+  {
+    "name": "elasticIntoRest",
+    "input": "collide 1 2 3 0 1",
+    "expected": "OK type=elastic v1=-1.000000 v2=1.000000 pBefore=2.000000 pAfter=2.000000 kBefore=2.000000 kAfter=2.000000 lost=0.000000 relBefore=2.000000 relAfter=-2.000000"
+  },
+  {
+    "name": "perfectlyInelastic",
+    "input": "collide 2 5 3 -2 0",
+    "expected": "OK type=perfect v1=0.800000 v2=0.800000 pBefore=4.000000 pAfter=4.000000 kBefore=31.000000 kAfter=1.600000 lost=29.400000 relBefore=7.000000 relAfter=0.000000"
+  },
+  {
+    "name": "partialRestitution",
+    "input": "collide 1 2 3 0 0.5",
+    "expected": "OK type=partial v1=-0.250000 v2=0.750000 pBefore=2.000000 pAfter=2.000000 kBefore=2.000000 kAfter=0.875000 lost=1.125000 relBefore=2.000000 relAfter=-1.000000"
+  },
+  {
+    "name": "headOnOpposite",
+    "input": "collide 2 5 3 -2 1",
+    "expected": "OK type=elastic v1=-3.400000 v2=3.600000 pBefore=4.000000 pAfter=4.000000 kBefore=31.000000 kAfter=31.000000 lost=0.000000 relBefore=7.000000 relAfter=-7.000000"
+  },
+  {
+    "name": "defaultRestitutionIsElastic",
+    "input": "collide 1 2 3 0",
+    "expected": "OK type=elastic v1=-1.000000 v2=1.000000 pBefore=2.000000 pAfter=2.000000 kBefore=2.000000 kAfter=2.000000 lost=0.000000 relBefore=2.000000 relAfter=-2.000000"
+  },
+  {
+    "name": "momentumPositive",
+    "input": "momentum 2 3",
+    "expected": "OK p=6.000000"
+  },
+  {
+    "name": "momentumNegative",
+    "input": "momentum 0.5 -4",
+    "expected": "OK p=-2.000000"
+  },
+  {
+    "name": "kineticSimple",
+    "input": "kinetic 2 3",
+    "expected": "OK k=9.000000"
+  },
+  {
+    "name": "kineticNegativeVelocity",
+    "input": "kinetic 1 -1",
+    "expected": "OK k=0.500000"
+  },
+  {
+    "name": "recoilGun",
+    "input": "recoil 0.02 400 4",
+    "expected": "OK v2=-2.000000 p1=8.000000 p2=-8.000000 k1=1600.000000 k2=8.000000"
+  },
+  {
+    "name": "recoilEqualMasses",
+    "input": "recoil 1 5 1",
+    "expected": "OK v2=-5.000000 p1=5.000000 p2=-5.000000 k1=12.500000 k2=12.500000"
+  },
+  {
+    "name": "errZeroMass",
+    "input": "collide 0 1 2 3 1",
+    "expected": "ERROR ERR_MASS_POSITIVE m1"
+  },
+  {
+    "name": "errNegativeMass",
+    "input": "momentum -1 2",
+    "expected": "ERROR ERR_MASS_POSITIVE m"
+  },
+  {
+    "name": "errNotANumber",
+    "input": "momentum 2 abc",
+    "expected": "ERROR ERR_NOT_A_NUMBER v"
+  },
+  {
+    "name": "errRestitutionHigh",
+    "input": "collide 1 2 3 4 1.5",
+    "expected": "ERROR ERR_RESTITUTION_RANGE -"
+  },
+  {
+    "name": "errRestitutionNegative",
+    "input": "collide 1 2 3 4 -0.5",
+    "expected": "ERROR ERR_RESTITUTION_RANGE -"
+  },
+  {
+    "name": "errRecoilZeroMass",
+    "input": "recoil 1 5 0",
+    "expected": "ERROR ERR_MASS_POSITIVE m2"
+  }
+]
