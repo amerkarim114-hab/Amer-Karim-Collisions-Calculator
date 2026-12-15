@@ -1,73 +1,92 @@
-# Amer Karim - Collisions and Momentum Calculator
+# Amer Karim Collisions Calculator
 
-One-dimensional collisions for the Thanawiya momentum chapter: elastic, partly elastic and perfectly
-inelastic collisions, with momentum and kinetic energy checked before and after, plus recoil. Every
-number on the page comes from `lib.js`, the file the test suite runs.
+One-dimensional collisions, momentum and recoil in SI units, as a single page that
+works in Arabic and English.
 
-Built by **Amer Karim**.
+Live page: https://amerkarim114-hab.github.io/Amer-Karim-Collisions-Calculator/
 
-- Live page: https://amerkarim114-hab.github.io/Amer-Karim-Collisions-Calculator/
-- Source: https://github.com/amerkarim114-hab/Amer-Karim-Collisions-Calculator
+## What the page does
 
-## The model
+- **Collision** panel: two masses and two velocities plus a coefficient of restitution
+  `e`. It reports the final velocities, the momentum and kinetic energy before and after,
+  the energy lost, and the relative velocity before and after.
+- **Recoil** panel: one piece pushed away from another (explosion or gun recoil). It
+  reports the second velocity and both momenta and kinetic energies.
+- Every result is checked against momentum conservation and shown to four decimals.
+
+`e = 1` is a perfectly elastic collision, `e = 0` is perfectly inelastic, and anything
+between is partly elastic. Leaving the field empty means `e = 1`.
+
+## Interface language
+
+The Arabic interface is the default. The button in the toolbar switches to English and
+back, and the choice is remembered in `localStorage` under `amer-collisions-locale`.
+Arabic mode is right to left; English mode is left to right.
+
+Every visible word, including the error messages, comes from `locales.mjs`, keyed by a
+step id. The logic files never hold prose: they return ids and numbers only, so both
+languages render from the same numbers.
+
+## Files
+
+| File | Role |
+| --- | --- |
+| `index.html` | The page: markup, `data-i18n` hooks, the language button |
+| `style.css` | All styling, including the single-column layout below 420px |
+| `app.mjs` | Page wiring: reads the fields, calls the rules, renders the chosen language |
+| `locales.mjs` | `LOCALES.ar` and `LOCALES.en`, the same keys in both |
+| `lib.js` | The collision rules (no DOM, no prose) |
+| `logic.py`, `logic.cpp`, `Logic.java` | The same rules in Python, C++ and Java |
+| `cli.mjs` | The same text commands in JavaScript |
+| `cases.json` | Shared fixtures: the expected output line for each case |
+| `verify.py` | Runs every fixture through all four languages and compares the text |
+| `test/` | `node --test` tests: the rules, and the shared fixtures |
+
+## Commands
+
+Each language build reads one command per line:
 
 ```
-v1 = (m1u1 + m2u2 + m2 e (u2 − u1)) / (m1 + m2)
-v2 = (m1u1 + m2u2 + m1 e (u1 − u2)) / (m1 + m2)
-relative velocity after = −e × relative velocity before
-energy lost = ½ (m1 m2 / (m1 + m2)) (1 − e²) (u1 − u2)²
+collide <m1> <u1> <m2> <u2> [e]
+momentum <m> <v>
+kinetic <m> <v>
+recoil <m1> <v1> <m2>
 ```
 
-`e = 1` is perfectly elastic, `e = 0` is perfectly inelastic (the two bodies leave together), and
-anything between is partly elastic.
+Example:
 
-## Worked examples the tests assert
+```
+$ printf 'collide 1 2 3 0 1\n' | node cli.mjs
+OK type=elastic v1=-1.000000 v2=1.000000 pBefore=2.000000 pAfter=2.000000 kBefore=2.000000 kAfter=2.000000 lost=0.000000 relBefore=2.000000 relAfter=-2.000000
+```
 
-**Elastic, 1 kg at 2 m/s into 3 kg at rest:** v1 = **−1 m/s**, v2 = **1 m/s**. Momentum is 2 kg·m/s
-before and after, kinetic energy is 2 J before and after, and nothing is lost.
+Bad input returns an id, never prose:
 
-**Elastic, equal masses:** 2 kg at 3 m/s into 2 kg at −1 m/s gives −1 m/s and 3 m/s, the velocities
-swapped, which is what equal masses always do.
+```
+$ printf 'momentum 0 5\n' | node cli.mjs
+ERROR ERR_MASS_POSITIVE m
+```
 
-**Perfectly inelastic, 2 kg at 6 m/s into 4 kg at rest:** both leave at **2 m/s** (total momentum
-12 kg·m/s over 6 kg), kinetic energy falls from 36 J to 12 J, so **24 J** is lost, which matches the
-formula above.
-
-**Recoil, 2 kg pushed to 3 m/s against a 4 kg body:** the 4 kg body goes to **−1.5 m/s**, the
-momenta cancel, and the kinetic energies are 9 J and 4.5 J.
+Error ids: `ERR_MASS_POSITIVE` (mass not above zero), `ERR_NOT_A_NUMBER`,
+`ERR_RESTITUTION_RANGE` (e outside 0 to 1), `ERR_UNKNOWN_COMMAND`.
 
 ## Tests
 
-```bash
-npm test          # node --test, 10 groups
+```
+node --test test/*.test.mjs   # rules and shared fixtures in JavaScript
+python3 verify.py             # the same fixtures in JS, Python, C++ and Java
 ```
 
-Covered: momentum and kinetic energy; the equal-mass swap; the 1-into-3 elastic case checked on
-velocities, momentum and energy; momentum conservation, energy never increasing, and the relative
-velocity rule at e = 0, 0.25, 0.5, 0.75 and 1; the energy-lost formula against three separate cases;
-the perfectly inelastic case leaving together; a heavy body hitting a light one; recoil; and every
-refusal (negative or zero mass, a non-number, e outside 0 to 1, a missing e meaning elastic).
+`verify.py` compiles `logic.cpp` with `-Wall -Wextra -Wpedantic -Werror` and runs
+`Logic.java` directly, so a compiler warning fails the run. Every language must print
+the fixture's expected line character for character, which is why all four use the same
+six-decimal writer.
 
-This repo needed no bug fix in the library: the suite passed against the shipped code as written.
-The Arabic error messages are asserted too, so the page keeps explaining a refusal in his own words.
+## Publishing
 
-CI runs `node --check lib.js`, the original `test.js` that shipped with the page (kept, not
-replaced), the new suite on Node 18, 20 and 22, and checks the page still loads `lib.js`.
-
-## Layout
-
-```
-index.html   the page: collision inputs, coefficient of restitution, results and checks
-lib.js       the library (UMD: browser global CollisionCore, or require in Node)
-test/        node:test suite against lib.js
-```
-
-## Limits
-
-- One dimension only; no angles, no rotation, no friction with the floor.
-- Bodies are point masses: no size, so no contact-time or deformation detail.
-- e is a single number you choose; the tool does not estimate it from materials.
+The page is served by GitHub Pages from `main`. Releases go through a branch and a pull
+request so the whole build is tested before `main` changes.
 
 ## License
 
-MIT, Copyright (c) 2026 Amer Karim. See [LICENSE](LICENSE).
+MIT.
