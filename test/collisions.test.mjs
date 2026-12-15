@@ -71,13 +71,19 @@ test("recoil: total momentum stays zero and the kinetic energies follow the mass
   close(r.k2, 4.5, 1e-12, "k2 = 0.5 m2 v2 squared");
 });
 
-test("bad input is refused with an error, not a silent NaN", () => {
-  assert.throws(() => K.collide(-1, 2, 3, 0, 1), /أكبر من صفر/);
-  assert.throws(() => K.collide(1, 2, 0, 0, 1), /أكبر من صفر/);
-  assert.throws(() => K.collide(1, NaN, 3, 0, 1), /مش رقم/);
-  assert.throws(() => K.collide(1, 2, 3, 0, 1.5), /بين 0 و 1/);
-  assert.throws(() => K.collide(1, 2, 3, 0, -0.1), /بين 0 و 1/);
-  assert.throws(() => K.momentum(0, 5), /أكبر من صفر/);
+test("bad input is refused with an error code, not a silent NaN", () => {
+  const code = (fn) => {
+    try { fn(); } catch (error) { return error.code; }
+    return "no error";
+  };
+  assert.equal(code(() => K.collide(-1, 2, 3, 0, 1)), "ERR_MASS_POSITIVE");
+  assert.equal(code(() => K.collide(1, 2, 0, 0, 1)), "ERR_MASS_POSITIVE");
+  assert.equal(code(() => K.collide(1, NaN, 3, 0, 1)), "ERR_NOT_A_NUMBER");
+  assert.equal(code(() => K.collide(1, 2, 3, 0, 1.5)), "ERR_RESTITUTION_RANGE");
+  assert.equal(code(() => K.collide(1, 2, 3, 0, -0.1)), "ERR_RESTITUTION_RANGE");
+  assert.equal(code(() => K.momentum(0, 5)), "ERR_MASS_POSITIVE");
+  assert.equal(code(() => K.momentum(2, "abc")), "ERR_NOT_A_NUMBER");
+  assert.throws(() => K.collide(-1, 2, 3, 0, 1), /ERR_MASS_POSITIVE/);
 });
 
 test("a missing coefficient of restitution means a perfectly elastic collision", () => {
