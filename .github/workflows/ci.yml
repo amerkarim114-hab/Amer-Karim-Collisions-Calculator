@@ -25,6 +25,6 @@ jobs:
         run: npm test
       - name: The page still loads that library
         run: |
-          grep -q 'src="lib.js"' index.html
+          grep -Eq 'src="lib\.js(\?[^"#]*)?"' index.html
           grep -q 'Amer Karim' index.html
           echo "page wiring ok"
